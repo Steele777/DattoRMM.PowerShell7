@@ -28,16 +28,13 @@ function New-ApiAccessToken {
 		return
 	}
 
-	# add TLS 1.2 if missing
-	[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]'Tls12'
-
 	# Convert password to secure string
 	$securePassword = ConvertTo-SecureString -String 'public' -AsPlainText -Force
 
-	# Define parameters for Invoke-WebRequest cmdlet
+	# Define parameters for web request cmdlet
 	$params = @{
 		Credential  = New-Object -TypeName System.Management.Automation.PSCredential -ArgumentList ('public-client', $securePassword)
-		Uri         = '{0}/auth/oauth/token' -f $apiUrl
+		Uri         = '{0}/auth/oauth/token' -f $script:apiUrl
 		Method      = 'POST'
 		ContentType = 'application/x-www-form-urlencoded'
 		Body        = 'grant_type=password&username={0}&password={1}' -f $Credential.UserName, $Credential.GetNetworkCredential().Password
@@ -46,7 +43,7 @@ function New-ApiAccessToken {
 	# Request access token
 	try
 	{
-		(Invoke-WebRequest -UseBasicParsing @params | ConvertFrom-Json).access_token
+		(Invoke-RestMethod @params).access_token
 	}
 	catch
 	{

@@ -7,7 +7,7 @@
     ModuleVersion     = '1.0.0.34'
 
     # Supported PSEditions
-    # CompatiblePSEditions = @()
+    CompatiblePSEditions = @('Core')
 
     # ID used to uniquely identify this module
     GUID              = '8437f0d7-b5e3-46ec-b671-10e1e51b3d6f'
@@ -25,7 +25,7 @@
     Description       = 'This module is designed to make it easier to use the DattoRMM API in your PowerShell scripts. As all the hard work is done, you can develop your scripts faster and be more effecient. There is no need to go through a big learning curve spending lots of time working out how to use the Datto RMM API. Simply load the module, enter your API keys and get results within minutes!'
 
     # Minimum version of the Windows PowerShell engine required by this module
-    PowerShellVersion = '5.0'
+    PowerShellVersion = '7.0'
 
     # Name of the Windows PowerShell host required by this module
     # PowerShellHostName = ''

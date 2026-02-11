@@ -33,7 +33,7 @@
 #>
 
 # Import functions
-$Functions = @( Get-ChildItem -Path $PSScriptRoot\functions\*.ps1 -ErrorAction SilentlyContinue )
+$Functions = @( Get-ChildItem -Path (Join-Path -Path $PSScriptRoot -ChildPath 'functions/*.ps1') -ErrorAction SilentlyContinue )
 foreach ($Import in @($Functions)){
   try{
     . $Import.fullname
