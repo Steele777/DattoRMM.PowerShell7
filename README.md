@@ -1,4 +1,4 @@
-# About
+﻿# About
 
 This module will make using the Datto RMM API in your PowerShell scripts easier. As all the hard work is done,
 you can develop your scripts faster and be more efficient. There is no need to go through a big learning curve spending lots
@@ -33,12 +33,30 @@ ForEach ($site in Get-DrmmAccountSites -noDeletedDevices)
 
 ```
 
+# PowerShell 7+
+
+This module is compatible with PowerShell 7.0+ (`pwsh`) on macOS, Linux, and Windows.
+
+```PowerShell
+# Install in PowerShell 7+
+pwsh -NoLogo -NoProfile -Command "Install-Module DattoRMM -Scope CurrentUser"
+
+# Load module in pwsh
+Import-Module DattoRMM -Force
+```
+
+Migration note: PowerShell 7 no longer needs `-UseBasicParsing` for web requests, so module HTTP calls were updated for PowerShell Core compatibility with no public function changes.
+
 # Datto RMM API
 
 To learn how to create API keys, go to https://help.aem.autotask.net/en/Content/2SETUP/APIv2.htm.  
 For more information on the REST API properties, go to https://merlot-api.centrastage.net/api/swagger-ui.html#/.
 
 # Release notes
+
+## Version 1.0.0.35
+- PowerShell 7+ compatibility updates for module web requests and manifest
+- Added cross-platform smoke test script (`tests/SmokeTest.ps1`)
 
 ## Version 1.0.0.34
 - Fixed clear Set-DrmmDeviceWarranty issue (by Jonathan Buller)

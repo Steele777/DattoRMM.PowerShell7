@@ -66,34 +66,66 @@ function New-ApiRequest {
 
     do {
         try {
-            $response = Invoke-WebRequest -UseBasicParsing @params
-            $content = [System.Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray())
-            return $content  # Return successful response content and exit the function
+            $response = Invoke-WebRequest @params
+            if ($null -ne $response.Content) {
+                return $response.Content
+            }
+
+            if ($null -ne $response.RawContentStream) {
+                return [System.Text.Encoding]::UTF8.GetString($response.RawContentStream.ToArray())
+            }
+
+            return $null
         }
         catch {
             $errorObject = $_
             $exceptionError = $_.Exception.Message
+            $statusCode = $null
 
-            switch ($exceptionError) {
-                'The remote server returned an error: (429).' {
+            if ($_.Exception.Response -and $_.Exception.Response.StatusCode) {
+                $statusCode = [int]$_.Exception.Response.StatusCode
+            }
+
+            switch ($statusCode) {
+                429 {
                     Write-Warning 'New-ApiRequest : API rate limit breached, sleeping for 60 seconds'
                     Start-Sleep -Seconds 60
                 }
-                'The remote server returned an error: (403) Forbidden.' {
+                403 {
                     Write-Warning 'New-ApiRequest : AWS DDOS protection breached, sleeping for 5 minutes'
                     Start-Sleep -Seconds 300
                 }
-                'The remote server returned an error: (404) Not Found.' {
+                404 {
                     Write-Error "New-ApiRequest : $apiRequest not found!"
-					return
+                    return
                 }
-                'The remote server returned an error: (504) Gateway Timeout.' {
+                504 {
                     Write-Warning "New-ApiRequest : Gateway Timeout, sleeping for 60 seconds"
                     Start-Sleep -Seconds 60
                 }
                 default {
-                    Write-Error $errorObject
-					return
+                    switch ($exceptionError) {
+                        'The remote server returned an error: (429).' {
+                            Write-Warning 'New-ApiRequest : API rate limit breached, sleeping for 60 seconds'
+                            Start-Sleep -Seconds 60
+                        }
+                        'The remote server returned an error: (403) Forbidden.' {
+                            Write-Warning 'New-ApiRequest : AWS DDOS protection breached, sleeping for 5 minutes'
+                            Start-Sleep -Seconds 300
+                        }
+                        'The remote server returned an error: (404) Not Found.' {
+                            Write-Error "New-ApiRequest : $apiRequest not found!"
+                            return
+                        }
+                        'The remote server returned an error: (504) Gateway Timeout.' {
+                            Write-Warning "New-ApiRequest : Gateway Timeout, sleeping for 60 seconds"
+                            Start-Sleep -Seconds 60
+                        }
+                        default {
+                            Write-Error $errorObject
+                            return
+                        }
+                    }
                 }
             }
         }
